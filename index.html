@@ -53,6 +53,13 @@
   .banner::after{content:"";position:absolute;inset:40% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.55))}
   .banner b{position:relative;z-index:1}
 
+  /* Banners com arte própria (16:9, nome já na imagem): sem corte e sem legenda */
+  .banner.art::after{display:none}
+  .banner.art,.d-hero.art,.d-grid .banner.art,.mega .banner.art,.m-grid .banner.art,.m-grid .banner.art.wide{height:auto;aspect-ratio:16/9;grid-column:1/-1}
+  .d-grid:has(.art){grid-template-columns:1fr 1fr !important}
+  .d-grid .banner.art{grid-column:auto}
+  .mega .banner.art{grid-column:5}
+
   /* =========================================================
      VERSÃO COMPUTADOR
      ========================================================= */
@@ -235,11 +242,10 @@ const DATA = {
       ]}
     ],
     banners:[
-      {t:'AW26 Away Days', img:'xm4mf53u/aw26-away-days2.jpg'},
-      {t:'AW26 Slam Jam', img:'3xlltxx5/campaign_11.png'},
-      {t:'Stine Goya x Umbro', img:'iholegc0/000077530016-3-copy.jpg'},
-      {t:'Pikol Clothing x Umbro', img:'1yunrdas/r0030180.jpg'},
-      {t:'Perks and Mini x Umbro', img:'5tbdaikl/pam-x-umbro-1-_-06.jpeg'}
+      // coleção fictícia do projeto: o nome já está na arte
+      {t:'Arquivo 1979', src:'img/arquivo-1979.webp'},
+      {t:'Arquivo UNG', src:'img/arquivo-ung.webp'},
+      {t:'Arquivo X', src:'img/arquivo-x.webp'}
     ]
   }
 };
@@ -250,7 +256,9 @@ const logoHTML = () => `<a href="#" class="logo" aria-label="Umbro">${LOGOS}</a>
 const segHTML = () => `<div class="seg" role="tablist" aria-label="Linha">
   <button data-set="performance" role="tab"><span>performance</span></button>
   <button data-set="lifestyle" role="tab"><span>Lifestyle</span></button></div>`;
-const banner = (b, w, h, cls='') => `<a class="banner ${cls}" href="#"><img src="${IMG(b.img,w,h)}" alt=""><b class="disp">${b.t}</b></a>`;
+const banner = (b, w, h, cls='') => b.src
+  ? `<a class="banner art ${cls}" href="#"><img src="${b.src}" alt="${b.t}"></a>`
+  : `<a class="banner ${cls}" href="#"><img src="${IMG(b.img,w,h)}" alt=""><b class="disp">${b.t}</b></a>`;
 
 /* losango de cada logo oficial dentro do botão da sua linha */
 function addDiamonds(root){
@@ -287,7 +295,9 @@ function renderDesk(){
     <div class="d-top">${d.top}</div>
     <header class="d-head"><div class="d-left">${logoHTML()}${segHTML()}</div><nav class="d-nav">${nav}</nav>
       <div class="d-right"><div class="icons">${I.search}${I.heart}${I.bag}</div></div></header>
-    <a class="banner d-hero" href="#"><img src="${IMG(hero.img,1800,700)}" alt=""><b class="disp">${hero.t}</b><span class="cta">Ver coleção</span></a>
+    ${hero.src
+      ? `<a class="banner art d-hero" href="#"><img src="${hero.src}" alt="${hero.t}"><span class="cta">Ver coleção</span></a>`
+      : `<a class="banner d-hero" href="#"><img src="${IMG(hero.img,1800,700)}" alt=""><b class="disp">${hero.t}</b><span class="cta">Ver coleção</span></a>`}
     <div class="d-grid" style="grid-template-columns:repeat(${rest.length},1fr)">${rest.map(b => banner(b, 700, 875)).join('')}</div>
     <section class="d-sec"><h2 class="disp">${line==='performance'?'Compre por categoria':'Navegue'}</h2><div class="d-cats">${cats}</div></section>
     <footer class="d-foot">${logoHTML()}<span>Mockup de proposta · arquitetura de marca Performance / Lifestyle</span></footer>`;
