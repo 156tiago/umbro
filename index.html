@@ -70,9 +70,10 @@
   .d-nav > div > a{display:flex;align-items:center;height:100%;padding:0 18px;font-size:19px;border-bottom:3px solid transparent}
   .site[data-line="lifestyle"] .d-nav > div > a{font-size:14px}
   .d-nav > div:hover > a,.d-nav > div:focus-within > a{border-bottom-color:var(--ink)}
-  .d-right{display:flex;align-items:center;gap:22px}
-  .d-right .seg{width:300px;height:42px;font-size:17px}
-  .d-right .seg .dm{height:12px}
+  .d-left{display:flex;align-items:center;gap:28px}
+  .d-left .seg{width:300px;height:42px;font-size:17px}
+  .d-left .seg .dm{height:12px}
+  .d-right{display:flex;align-items:center;gap:22px;justify-self:end}
   .d-right .icons{display:flex;gap:18px}
 
   .mega{position:absolute;left:0;right:0;top:100%;z-index:10;background:var(--paper);border-bottom:1px solid var(--line);box-shadow:0 24px 40px rgba(0,0,0,.12);display:none;padding:32px 40px 40px;grid-template-columns:repeat(4,minmax(0,1fr)) 1.3fr;gap:32px}
@@ -284,8 +285,8 @@ function renderDesk(){
     : d.sections[0].items.map((it,i) => `<a href="#"><small>0${i+1}</small><b class="disp">${it.name}</b></a>`).join('');
   el.innerHTML = `
     <div class="d-top">${d.top}</div>
-    <header class="d-head">${logoHTML()}<nav class="d-nav">${nav}</nav>
-      <div class="d-right">${segHTML()}<div class="icons">${I.search}${I.heart}${I.bag}</div></div></header>
+    <header class="d-head"><div class="d-left">${logoHTML()}${segHTML()}</div><nav class="d-nav">${nav}</nav>
+      <div class="d-right"><div class="icons">${I.search}${I.heart}${I.bag}</div></div></header>
     <a class="banner d-hero" href="#"><img src="${IMG(hero.img,1800,700)}" alt=""><b class="disp">${hero.t}</b><span class="cta">Ver coleção</span></a>
     <div class="d-grid" style="grid-template-columns:repeat(${rest.length},1fr)">${rest.map(b => banner(b, 700, 875)).join('')}</div>
     <section class="d-sec"><h2 class="disp">${line==='performance'?'Compre por categoria':'Navegue'}</h2><div class="d-cats">${cats}</div></section>
