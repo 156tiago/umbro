@@ -89,6 +89,44 @@
   @keyframes uword{0%,30%{opacity:0;transform:scale(.6) rotate(-4deg)}42%{opacity:1;transform:scale(1.08) rotate(-2deg)}50%,62%{opacity:1;transform:scale(1) rotate(-2deg)}72%,100%{opacity:0}}
   .xfx .xword{position:absolute;left:0;right:0;top:62%;text-align:center;font:900 clamp(34px,7vw,110px)/1 Archivo,sans-serif;font-stretch:125%;color:#00ff40;opacity:0}
 
+  /* ---------- Página da coleção / produto ---------- */
+  .col,.pdp{padding:28px 40px 56px;min-height:640px}
+  .crumb{font:600 12px/1 Barlow;letter-spacing:.12em;color:var(--muted);margin-bottom:18px}
+  .crumb b{color:var(--ink)} .crumb a:hover{color:var(--ink)}
+  .col-hero{aspect-ratio:16/9;max-height:460px;width:100%;overflow:hidden;border:1px solid var(--line)}
+  .col-hero img{width:100%;height:100%;object-fit:cover;display:block}
+  .chips{display:flex;gap:10px;align-items:center;margin:24px 0 18px}
+  .chips span{border:2px solid var(--ink);padding:10px 18px;font:700 12px/1 Barlow;letter-spacing:.12em}
+  .chips em{margin-left:auto;font-style:normal;font-size:13px;color:var(--muted)}
+  .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:28px 20px}
+  .card{display:flex;flex-direction:column;gap:6px}
+  .card .ph{position:relative;aspect-ratio:4/5;background:#ececec;overflow:hidden}
+  .card .ph img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+  .card:hover .ph img{transform:scale(1.04)}
+  .card .tag{position:absolute;left:10px;top:10px;background:#000;color:var(--acc);font:700 11px/1 Barlow;letter-spacing:.14em;padding:5px 8px}
+  .card .nm{font:900 13px/1.2 Archivo,sans-serif;font-stretch:125%;text-transform:uppercase;margin-top:6px}
+  .card .pr{font:800 15px/1 Barlow;color:var(--acc)}
+  .soon{border:1px solid var(--line);margin-top:24px;padding:48px 24px;text-align:center;display:grid;gap:14px;justify-items:center}
+  .soon p{font-size:28px;color:var(--acc)} .soon span{color:var(--muted);max-width:44ch}
+  .add{all:unset;cursor:pointer;box-sizing:border-box;display:block;text-align:center;background:var(--acc);color:#000;padding:20px 28px;font:900 14px/1 Archivo,sans-serif;font-stretch:125%;letter-spacing:.08em}
+  .add.done{background:#fff}
+  .goback{display:inline-block;font:600 14px/1 Barlow;color:var(--muted);margin-bottom:20px}
+  .pdp-in{display:grid;grid-template-columns:1.1fr 1fr;gap:48px;align-items:start}
+  .pdp-ph{background:#fcfcfc;aspect-ratio:4/5;overflow:hidden}
+  .pdp-ph img{width:100%;height:100%;object-fit:contain;animation:pin 1.4s cubic-bezier(.2,.7,.2,1)}
+  @keyframes pin{from{transform:scale(1.12)}}
+  .ptag{font:700 12px/1 Barlow;letter-spacing:.2em;color:var(--acc);margin-bottom:12px}
+  .pdp h1{font-size:34px;line-height:1.05}
+  .pprice{font:900 30px/1 Barlow;margin:16px 0 6px} .pp{color:var(--muted);font-size:14px}
+  .szl{font:700 12px/1 Barlow;letter-spacing:.18em;color:var(--muted);margin:28px 0 10px}
+  .sizes{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:22px}
+  .sz{all:unset;cursor:pointer;text-align:center;border:2px solid #555;padding:14px 0;font:700 15px/1 Barlow;color:var(--ink)}
+  .sz.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .phone .col,.phone .pdp{padding:14px 16px 40px;min-height:0}
+  .phone .pgrid{grid-template-columns:1fr 1fr;gap:20px 12px}
+  .phone .pdp-in{grid-template-columns:1fr;gap:20px}
+  .phone .pdp h1{font-size:22px}
+
   /* =========================================================
      VERSÃO COMPUTADOR
      ========================================================= */
@@ -375,8 +413,14 @@ function lockerSite(site){
   setTimeout(() => fx.remove(), 1400);
 }
 document.addEventListener('click', e => {
-  const u = e.target.closest('.banner.ung'); if (u){ if (!calm) lockerSite(u.closest('.site')); return; }
+  const u = e.target.closest('.banner.ung'); if (u){ if (!calm) lockerSite(u.closest('.site')); setTimeout(() => go({page:'col', c:'ung'}), calm ? 0 : 620); return; }
+  const card = e.target.closest('.card'); if (card){ const x = view.c === 'x' && !calm; if (x) glitchSite(card.closest('.site'), 'x'); setTimeout(() => go({page:'pdp', c:view.c, p:+card.dataset.p}), x ? 420 : 0); return; }
+  if (e.target.closest('.goback')) return go({page:'col', c:view.c});
+  if (e.target.closest('.go-home') || e.target.closest('.d-head .logo, .m-top .logo')) return go({page:'home'});
+  const sz = e.target.closest('.sz'); if (sz){ sz.parentNode.querySelectorAll('.sz').forEach(z => z.classList.toggle('on', z === sz)); return; }
+  const add = e.target.closest('.pdp .add'); if (add){ add.textContent = 'ADICIONADO ✓'; add.classList.add('done'); return; }
   const b = e.target.closest('.banner.x'); if (!b) return; glitchBanner(b, 600, 1); if (!calm) glitchSite(b.closest('.site'), b.dataset.fx || 'x');
+  setTimeout(() => go({page:'col', c:b.dataset.fx || 'x'}), calm ? 0 : 450);
 });
 
 /* ---------- Computador ---------- */
@@ -400,11 +444,11 @@ function renderDesk(){
     <div class="d-top">${d.top}</div>
     <header class="d-head"><div class="d-left">${logoHTML()}${segHTML()}</div><nav class="d-nav">${nav}</nav>
       <div class="d-right"><div class="icons">${I.search}${I.heart}${I.bag}</div></div></header>
-    ${hero.src
+    ${view.page !== 'home' ? pageHTML() : `${hero.src
       ? `<a class="banner art d-hero ${hero.fx&&hero.fx!=='ung'?'x':''}" data-fx="${hero.fx||''}" href="#"><img src="${hero.src}" alt="${hero.t}">${hero.fx&&hero.fx!=='ung'?xLayers(hero.src):''}<span class="cta">Ver coleção</span></a>`
       : `<a class="banner d-hero" href="#"><img src="${IMG(hero.img,1800,700)}" alt=""><b class="disp">${hero.t}</b><span class="cta">Ver coleção</span></a>`}
     <div class="d-grid" style="grid-template-columns:repeat(${rest.length},1fr)">${rest.map(b => banner(b, 700, 875)).join('')}</div>
-    <section class="d-sec"><h2 class="disp">${line==='performance'?'Compre por categoria':'Navegue'}</h2><div class="d-cats">${cats}</div></section>
+    <section class="d-sec"><h2 class="disp">${line==='performance'?'Compre por categoria':'Navegue'}</h2><div class="d-cats">${cats}</div></section>`}
     <footer class="d-foot">${logoHTML()}<span>Mockup de proposta · arquitetura de marca Performance / Lifestyle</span></footer>`;
   addDiamonds(el);
 }
@@ -436,8 +480,8 @@ function renderMob(keepOpen){
     <div class="m-top"><div class="grp"><button class="open" aria-label="Abrir menu">${I.menu}</button></div>${logoHTML()}<div class="grp">${I.search}${I.bag}</div></div>
     ${segHTML()}
     <div class="m-scroll">
-      <div class="m-grid">${banner(hero,800,1000,'wide')}${rest.map(b => banner(b,500,500)).join('')}</div>
-      <div class="m-cats"><h2 class="disp">${line==='performance'?'Linha de futebol':'Linha streetwear'}</h2><p class="kicker">Toque em ☰ para ver o menu completo.</p></div>
+      ${view.page !== 'home' ? pageHTML() : `<div class="m-grid">${banner(hero,800,1000,'wide')}${rest.map(b => banner(b,500,500)).join('')}</div>
+      <div class="m-cats"><h2 class="disp">${line==='performance'?'Linha de futebol':'Linha streetwear'}</h2><p class="kicker">Toque em ☰ para ver o menu completo.</p></div>`}
     </div>
     <div class="drawer${keepOpen?' open':''}">
       <div class="m-status"><span>9:41</span><span>●●● ▮</span></div>
@@ -448,9 +492,48 @@ function renderMob(keepOpen){
   addDiamonds(el);
 }
 
+/* ---------- Páginas da coleção e do produto ---------- */
+let view = {page:'home'};
+const COLS = {
+  '79': {t:'Coleção 79', src:'img/colecao-79.jpg', acc:'#ff2bd6', drop:'ARQUIVO 79', prods:[]},
+  ung:  {t:'Coleção UNG', src:'img/colecao-ung.jpg', acc:'#9b7fe6', drop:'UNG × UMBRO', prods:[]},
+  x:    {t:'Coleção X', src:'img/colecao-x.jpg', acc:'#00ff40', drop:'COLEÇÃO X · DROP 01', prods:[
+    {n:'Camiseta Grafite X', p:179.9, img:'1_camiseta_grafite', tag:'NOVO'},
+    {n:'Moletom Onda Sonora', p:399.9, img:'2_moletom_onda', tag:'NOVO'},
+    {n:'Babylook Estrela', p:149.9, img:'3_babytee_estrela'},
+    {n:'Polo Arquivo', p:229.9, img:'4_camisa_polo'},
+    {n:'Jaqueta Track X', p:499.9, img:'5_jaqueta_corta_vento', tag:'DROP'},
+    {n:'Calça Jeans X', p:349.9, img:'6_jeans_x'}]}
+};
+const brl = v => 'R$ ' + v.toFixed(2).replace('.', ',');
+function pageHTML(){
+  const c = COLS[view.c];
+  if (view.page === 'col') return `<div class="col" style="--acc:${c.acc}">
+    <p class="crumb"><a href="#" class="go-home">LIFESTYLE</a> / COLEÇÕES / <b>${c.t.toUpperCase()}</b></p>
+    <div class="col-hero"><img src="${c.src}" alt="${c.t}"></div>
+    ${c.prods.length ? `<div class="chips"><span>FILTRAR</span><span>ORDENAR</span><em>${c.prods.length} produtos</em></div>
+    <div class="pgrid">${c.prods.map((p,i) => `<a href="#" class="card" data-p="${i}"><div class="ph"><img src="img/pecas/${p.img}.jpg" alt="">${p.tag?`<i class="tag">${p.tag}</i>`:''}</div><b class="nm">${p.n}</b><span class="pr">${brl(p.p)}</span></a>`).join('')}</div>`
+    : `<div class="soon"><p class="disp">Drop em breve</p><span>As peças da ${c.t} chegam no próximo drop. Entre na lista para ser avisado primeiro.</span><a href="#" class="add">Me avise</a></div>`}
+  </div>`;
+  const pr = c.prods[view.p];
+  return `<div class="pdp" style="--acc:${c.acc}">
+    <a href="#" class="goback">‹ ${c.t}</a>
+    <div class="pdp-in"><div class="pdp-ph"><img src="img/pecas/${pr.img}.jpg" alt="${pr.n}"></div>
+    <div class="pdp-info"><p class="ptag">${c.drop}</p><h1 class="disp">${pr.n}</h1><p class="pprice">${brl(pr.p)}</p>
+    <p class="pp">ou 6x de ${brl(pr.p/6)} sem juros</p><p class="szl">TAMANHO</p>
+    <div class="sizes">${['P','M','G','GG','XG'].map(z => `<button class="sz">${z}</button>`).join('')}</div>
+    <button class="add">ADICIONAR À SACOLA</button></div></div></div>`;
+}
+function go(v){
+  view = v; const open = !!document.querySelector('#v-mob .drawer.open');
+  renderDesk(); renderMob(open && v.page === 'home');
+  document.querySelectorAll('#v-mob .seg button, #desk .seg button').forEach(b => b.classList.toggle('on', b.dataset.set === line));
+  document.getElementById('v-desk').scrollIntoView({block:'start'});
+}
+
 /* ---------- Estado e eventos ---------- */
 function setLine(l){
-  line = l;
+  line = l; view = {page:'home'};
   document.querySelectorAll('.site').forEach(s => s.dataset.line = l);
   const drawerOpen = !!document.querySelector('#v-mob .drawer.open');
   renderDesk(); renderMob(drawerOpen);
