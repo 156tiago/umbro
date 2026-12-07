@@ -60,6 +60,18 @@
   .d-grid .banner.art{grid-column:auto}
   .mega .banner.art{grid-column:5}
 
+  /* ---------- Glitch da coleção Arquivo X (mesmo efeito do vídeo do app) ---------- */
+  .banner.x{--acid:#00ff40;--mag:#ff2bd6}
+  .banner.x .xs{position:absolute;left:0;width:100%;opacity:0;background-repeat:no-repeat;pointer-events:none;z-index:1}
+  .xbar{position:absolute;left:0;width:100%;opacity:0;mix-blend-mode:difference;pointer-events:none;z-index:2}
+  .xbar.g{background:#00ff40}.xbar.m{background:#ff2bd6}
+  .xscan{position:absolute;inset:0;opacity:0;pointer-events:none;z-index:2;background:repeating-linear-gradient(0deg,rgba(0,0,0,.55) 0 2px,transparent 2px 6px)}
+  .xfx{position:absolute;inset:0;z-index:50;pointer-events:none;overflow:hidden}
+  .xfx .xblk{position:absolute;opacity:0}
+  .xfx .xinv{position:absolute;inset:0;background:#fff;mix-blend-mode:difference;opacity:0}
+  .xfx .xlogo{position:absolute;left:50%;top:50%;width:min(70%,820px);transform:translate(-50%,-60%);mix-blend-mode:screen;opacity:0}
+  .xfx .xword{position:absolute;left:0;right:0;top:62%;text-align:center;font:900 clamp(34px,7vw,110px)/1 Archivo,sans-serif;font-stretch:125%;color:#00ff40;opacity:0}
+
   /* =========================================================
      VERSÃO COMPUTADOR
      ========================================================= */
@@ -245,7 +257,7 @@ const DATA = {
       // coleção fictícia do projeto: o nome já está na arte
       {t:'Arquivo 1979', src:'img/arquivo-1979.webp'},
       {t:'Arquivo UNG', src:'img/arquivo-ung.webp'},
-      {t:'Arquivo X', src:'img/arquivo-x.webp'}
+      {t:'Arquivo X', src:'img/arquivo-x.webp', fx:'x'}
     ]
   }
 };
@@ -257,7 +269,7 @@ const segHTML = () => `<div class="seg" role="tablist" aria-label="Linha">
   <button data-set="performance" role="tab"><span>performance</span></button>
   <button data-set="lifestyle" role="tab"><span>Lifestyle</span></button></div>`;
 const banner = (b, w, h, cls='') => b.src
-  ? `<a class="banner art ${cls}" href="#"><img src="${b.src}" alt="${b.t}"></a>`
+  ? `<a class="banner art ${b.fx==='x'?'x':''} ${cls}" href="#"><img src="${b.src}" alt="${b.t}">${b.fx==='x'?xLayers(b.src):''}</a>`
   : `<a class="banner ${cls}" href="#"><img src="${IMG(b.img,w,h)}" alt=""><b class="disp">${b.t}</b></a>`;
 
 /* losango de cada logo oficial dentro do botão da sua linha */
@@ -273,6 +285,63 @@ function addDiamonds(root){
     });
   });
 }
+
+/* ---------- Glitch Arquivo X ----------
+   Recriado do vídeo do app: fatias da arte que tremem de lado, barras verde/magenta
+   em "difference", linhas de scan, quadros invertidos e o X piscando grande no clique. */
+const XS = [[0,14],[14,10],[24,12],[36,9],[45,11],[55,8],[63,13],[76,10],[86,14]];
+const xLayers = src => XS.map(([t,h]) => `<i class="xs" style="top:${t}%;height:${h}%;background-image:url('${src}');background-size:100% ${10000/h}%;background-position:0 ${t/(100-h)*100}%"></i>`).join('')
+  + '<i class="xbar g"></i><i class="xbar m"></i><i class="xbar g"></i><i class="xbar m"></i><i class="xscan"></i>';
+const rr = (a,b) => a + (b-a)*Math.random();
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function frames(ms, fn, done){            // ~30 quadros por segundo, como o vídeo
+  const t0 = performance.now();
+  const id = setInterval(() => { const t = performance.now()-t0; if (t >= ms){ clearInterval(id); done && done(); } else fn(t/ms); }, 33);
+}
+function glitchBanner(el, ms, k){
+  if (el._gl) return; el._gl = true;
+  const sl = el.querySelectorAll('.xs'), bars = el.querySelectorAll('.xbar'), scan = el.querySelector('.xscan');
+  const w = el.clientWidth, h = el.clientHeight;
+  frames(ms, () => {
+    sl.forEach(s => { const on = Math.random() < .3 + .45*k; s.style.opacity = on ? 1 : 0; s.style.transform = on ? `translateX(${rr(-1,1)*w*(.02+.12*k)}px)` : ''; });
+    bars.forEach(b => { const on = Math.random() < .25 + .3*k; b.style.opacity = on ? 1 : 0; b.style.top = rr(0,h)+'px'; b.style.height = rr(2, 6+22*k)+'px'; });
+    scan.style.opacity = .35 + .45*k;
+  }, () => {
+    sl.forEach(s => { s.style.opacity = 0; s.style.transform = ''; });
+    bars.forEach(b => b.style.opacity = 0); scan.style.opacity = 0; el._gl = false;
+  });
+}
+function glitchSite(site){
+  const fx = document.createElement('div'); fx.className = 'xfx';
+  fx.innerHTML = '<i class="xscan"></i>' + '<i class="xbar g"></i><i class="xbar m"></i>'.repeat(3)
+    + ['#00ff40','#ff2bd6','#fff','#00ff40'].map(c => `<i class="xblk" style="background:${c}"></i>`).join('')
+    + '<img class="xlogo" src="img/x-logo.png" alt=""><div class="xword">ARQUIVO X</div><i class="xinv"></i>';
+  // no computador cobre a tela inteira; no celular, só a tela do aparelho
+  const desk = site.classList.contains('desk');
+  if (desk) fx.style.position = 'fixed';
+  (desk ? document.body : site).appendChild(fx);
+  const W = fx.clientWidth, H = fx.clientHeight, q = c => fx.querySelectorAll(c);
+  const shake = site.querySelector('.m-scroll') || site;
+  const flashes = [.05,.33,.57,.83];
+  frames(950, p => {
+    q('.xbar').forEach(b => { const on = Math.random() < .45; b.style.opacity = on ? 1 : 0; b.style.top = rr(0,H)+'px'; b.style.height = rr(4, H*.06)+'px'; });
+    q('.xblk').forEach(b => { const on = Math.random() < .3; Object.assign(b.style, {opacity: on?1:0, left: rr(0,W*.85)+'px', top: rr(0,H*.95)+'px', width: rr(30,W*.2)+'px', height: rr(10,50)+'px'}); });
+    fx.querySelector('.xscan').style.opacity = p < .85 ? .8 : 0;
+    fx.querySelector('.xinv').style.opacity = flashes.some(f => p >= f && p < f + .04) ? 1 : 0;
+    const big = p > .42 && p < .8 && Math.random() < .7;
+    fx.querySelector('.xlogo').style.opacity = big ? 1 : 0;
+    fx.querySelector('.xlogo').style.transform = `translate(calc(-50% + ${rr(-30,30)}px),-60%) scale(${rr(.95,1.15)})`;
+    fx.querySelector('.xword').style.opacity = big ? 1 : 0;
+    fx.querySelector('.xword').style.transform = `translateX(${rr(-40,40)}px)`;
+    const k = Math.max(0, (p - .7) / .3), d = 1 - k;   // tremida que morre no fim
+    shake.style.transform = p > .7 ? `translateX(${rr(-1,1)*60*d}px) skewX(${rr(-1,1)*6*d}deg)` : '';
+  }, () => { fx.remove(); shake.style.transform = ''; });
+}
+// banner "vivo": micro tremidas de tempos em tempos
+if (!calm) (function idle(){ document.querySelectorAll('.banner.x').forEach(el => { if (el.offsetParent) glitchBanner(el, 160, .25); }); setTimeout(idle, rr(1800, 3200)); })();
+document.addEventListener('mouseover', e => { const b = e.target.closest('.banner.x'); if (b && !b.contains(e.relatedTarget)) glitchBanner(b, 380, .7); });
+document.addEventListener('click', e => { const b = e.target.closest('.banner.x'); if (!b) return; glitchBanner(b, 600, 1); if (!calm) glitchSite(b.closest('.site')); });
 
 /* ---------- Computador ---------- */
 function navItems(){
