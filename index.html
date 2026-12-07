@@ -324,7 +324,7 @@ const segHTML = () => `<div class="seg" role="tablist" aria-label="Linha">
   <button data-set="performance" role="tab"><span>performance</span></button>
   <button data-set="lifestyle" role="tab"><span>Lifestyle</span></button></div>`;
 const banner = (b, w, h, cls='') => b.src
-  ? `<a class="banner art ${b.fx&&b.fx!=='ung'?'x':''} ${b.fx==='ung'?'ung':''} ${cls}" data-fx="${b.fx||''}" href="#"><img src="${b.src}" alt="${b.t}">${b.fx&&b.fx!=='ung'?xLayers(b.src):''}</a>`
+  ? `<a class="banner art ${b.fx==='x'?'x':''} ${b.fx&&b.fx!=='x'?'plain':''} ${cls}" data-fx="${b.fx||''}" href="#"><img src="${b.src}" alt="${b.t}">${b.fx==='x'?xLayers(b.src):''}</a>`
   : `<a class="banner ${cls}" href="#"><img src="${IMG(b.img,w,h)}" alt=""><b class="disp">${b.t}</b></a>`;
 
 /* losango de cada logo oficial dentro do botão da sua linha */
@@ -413,7 +413,7 @@ function lockerSite(site){
   setTimeout(() => fx.remove(), 1400);
 }
 document.addEventListener('click', e => {
-  const u = e.target.closest('.banner.ung'); if (u){ if (!calm) lockerSite(u.closest('.site')); setTimeout(() => go({page:'col', c:'ung'}), calm ? 0 : 620); return; }
+  const u = e.target.closest('.banner.plain'); if (u){ e.preventDefault(); return go({page:'col', c:u.dataset.fx}); }
   const card = e.target.closest('.card'); if (card){ const x = view.c === 'x' && !calm; if (x) glitchSite(card.closest('.site'), 'x'); setTimeout(() => go({page:'pdp', c:view.c, p:+card.dataset.p}), x ? 420 : 0); return; }
   if (e.target.closest('.goback')) return go({page:'col', c:view.c});
   if (e.target.closest('.go-home') || e.target.closest('.d-head .logo, .m-top .logo')) return go({page:'home'});
@@ -445,7 +445,7 @@ function renderDesk(){
     <header class="d-head"><div class="d-left">${logoHTML()}${segHTML()}</div><nav class="d-nav">${nav}</nav>
       <div class="d-right"><div class="icons">${I.search}${I.heart}${I.bag}</div></div></header>
     ${view.page !== 'home' ? pageHTML() : `${hero.src
-      ? `<a class="banner art d-hero ${hero.fx&&hero.fx!=='ung'?'x':''}" data-fx="${hero.fx||''}" href="#"><img src="${hero.src}" alt="${hero.t}">${hero.fx&&hero.fx!=='ung'?xLayers(hero.src):''}<span class="cta">Ver coleção</span></a>`
+      ? `<a class="banner art d-hero ${hero.fx==='x'?'x':''} ${hero.fx&&hero.fx!=='x'?'plain':''}" data-fx="${hero.fx||''}" href="#"><img src="${hero.src}" alt="${hero.t}">${hero.fx==='x'?xLayers(hero.src):''}<span class="cta">Ver coleção</span></a>`
       : `<a class="banner d-hero" href="#"><img src="${IMG(hero.img,1800,700)}" alt=""><b class="disp">${hero.t}</b><span class="cta">Ver coleção</span></a>`}
     <div class="d-grid" style="grid-template-columns:repeat(${rest.length},1fr)">${rest.map(b => banner(b, 700, 875)).join('')}</div>
     <section class="d-sec"><h2 class="disp">${line==='performance'?'Compre por categoria':'Navegue'}</h2><div class="d-cats">${cats}</div></section>`}
