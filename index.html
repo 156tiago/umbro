@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Umbro · Performance e Lifestyle</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=Outfit:wght@800&family=Archivo:wdth,wght@125,800;125,900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=Outfit:wght@800&family=Archivo:wdth,wght@125,800;125,900&family=Fredoka:wght@700&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   body{background:#181818;color:#cfcfcf;font-family:Barlow,system-ui,sans-serif;min-height:100vh}
@@ -70,6 +70,23 @@
   .xfx .xblk{position:absolute;opacity:0}
   .xfx .xinv{position:absolute;inset:0;background:#fff;mix-blend-mode:difference;opacity:0}
   .xfx .xlogo{position:absolute;left:50%;top:50%;width:min(70%,820px);transform:translate(-50%,-60%);mix-blend-mode:screen;opacity:0}
+  /* Coleção 79: glitch rosa de arquivo rasgado */
+  .banner[data-fx="79"] .xbar.g,.xfx.t79 .xbar.g{background:#fff}
+  .xfx.t79 .xword{color:#ff2bd6}
+  .xfx .scrap{position:absolute;opacity:0;background:#ece4d0;color:#111;font:900 clamp(40px,8vw,140px)/1 Archivo,sans-serif;font-stretch:125%;padding:.05em .2em;box-shadow:6px 6px 0 #ff2bd6}
+  .xfx .scrap.p{background:#ff2bd6;color:#fff;box-shadow:6px 6px 0 #111}
+  /* Coleção UNG: adesivos + portas de armário */
+  .banner.ung{transition:transform .25s}
+  .banner.ung:hover{transform:rotate(-.6deg) scale(1.01)}
+  .ufx{position:absolute;inset:0;z-index:50;pointer-events:none;overflow:hidden}
+  .ufx .door{position:absolute;top:0;bottom:0;width:calc(100%/3 + 2px);background:linear-gradient(#e4e1ee,#cfcbe0);border:3px solid #a9a4c2;transform:translateY(-102%);animation:udoor 1.25s cubic-bezier(.7,0,.2,1) forwards}
+  .ufx .door::before{content:"";position:absolute;left:18%;right:18%;top:12%;height:16%;background:repeating-linear-gradient(0deg,#a9a4c2 0 3px,transparent 3px 10px)}
+  .ufx .door:nth-child(2){left:calc(100%/3 - 1px);animation-delay:.06s}.ufx .door:nth-child(3){left:calc(200%/3 - 2px);animation-delay:.12s}
+  @keyframes udoor{0%{transform:translateY(-102%)}38%,62%{transform:none}100%{transform:translateY(102%)}}
+  .ufx .stk{position:absolute;display:grid;place-items:center;width:clamp(44px,6vw,90px);aspect-ratio:1;border-radius:50%;background:#fff;border:4px solid #1d2556;font-size:clamp(22px,3vw,44px);transform:scale(0);animation:upop .9s cubic-bezier(.3,1.6,.5,1) forwards}
+  @keyframes upop{0%{transform:scale(0) rotate(-30deg)}35%{transform:scale(1) rotate(var(--r))}75%{transform:scale(1) rotate(var(--r));opacity:1}100%{transform:scale(.4) translateY(-40px);opacity:0}}
+  .ufx .uword{position:absolute;left:0;right:0;top:44%;text-align:center;font:700 clamp(36px,7vw,110px)/1 Fredoka,sans-serif;color:#1d2556;-webkit-text-stroke:2px #fff;text-shadow:0 0 0 #fff,4px 4px 0 #fff;opacity:0;animation:uword 1.25s ease forwards}
+  @keyframes uword{0%,30%{opacity:0;transform:scale(.6) rotate(-4deg)}42%{opacity:1;transform:scale(1.08) rotate(-2deg)}50%,62%{opacity:1;transform:scale(1) rotate(-2deg)}72%,100%{opacity:0}}
   .xfx .xword{position:absolute;left:0;right:0;top:62%;text-align:center;font:900 clamp(34px,7vw,110px)/1 Archivo,sans-serif;font-stretch:125%;color:#00ff40;opacity:0}
 
   /* =========================================================
@@ -255,9 +272,9 @@ const DATA = {
     ],
     banners:[
       // coleção fictícia do projeto: o nome já está na arte
-      {t:'Arquivo 1979', src:'img/arquivo-1979.webp'},
-      {t:'Arquivo UNG', src:'img/arquivo-ung.webp'},
-      {t:'Arquivo X', src:'img/arquivo-x.webp', fx:'x'}
+      {t:'Coleção 79', src:'img/colecao-79.jpg', fx:'79'},
+      {t:'Coleção UNG', src:'img/colecao-ung.jpg', fx:'ung'},
+      {t:'Coleção X', src:'img/colecao-x.jpg', fx:'x'}
     ]
   }
 };
@@ -269,7 +286,7 @@ const segHTML = () => `<div class="seg" role="tablist" aria-label="Linha">
   <button data-set="performance" role="tab"><span>performance</span></button>
   <button data-set="lifestyle" role="tab"><span>Lifestyle</span></button></div>`;
 const banner = (b, w, h, cls='') => b.src
-  ? `<a class="banner art ${b.fx==='x'?'x':''} ${cls}" href="#"><img src="${b.src}" alt="${b.t}">${b.fx==='x'?xLayers(b.src):''}</a>`
+  ? `<a class="banner art ${b.fx&&b.fx!=='ung'?'x':''} ${b.fx==='ung'?'ung':''} ${cls}" data-fx="${b.fx||''}" href="#"><img src="${b.src}" alt="${b.t}">${b.fx&&b.fx!=='ung'?xLayers(b.src):''}</a>`
   : `<a class="banner ${cls}" href="#"><img src="${IMG(b.img,w,h)}" alt=""><b class="disp">${b.t}</b></a>`;
 
 /* losango de cada logo oficial dentro do botão da sua linha */
@@ -312,11 +329,13 @@ function glitchBanner(el, ms, k){
     bars.forEach(b => b.style.opacity = 0); scan.style.opacity = 0; el._gl = false;
   });
 }
-function glitchSite(site){
+function glitchSite(site, t='x'){
   const fx = document.createElement('div'); fx.className = 'xfx';
+  if (t === '79') fx.classList.add('t79');
   fx.innerHTML = '<i class="xscan"></i>' + '<i class="xbar g"></i><i class="xbar m"></i>'.repeat(3)
-    + ['#00ff40','#ff2bd6','#fff','#00ff40'].map(c => `<i class="xblk" style="background:${c}"></i>`).join('')
-    + '<img class="xlogo" src="img/x-logo.png" alt=""><div class="xword">ARQUIVO X</div><i class="xinv"></i>';
+    + (t === '79' ? ['#ff2bd6','#ece4d0','#fff','#ff2bd6'] : ['#00ff40','#ff2bd6','#fff','#00ff40']).map(c => `<i class="xblk" style="background:${c}"></i>`).join('')
+    + (t === '79' ? '<span class="scrap">7</span><span class="scrap p">9</span><span class="scrap">7</span><span class="scrap p">9</span>' : '<img class="xlogo" src="img/x-logo.png" alt="">')
+    + `<div class="xword">${t === '79' ? 'COLEÇÃO 79' : 'COLEÇÃO X'}</div><i class="xinv"></i>`;
   // no computador cobre a tela inteira; no celular, só a tela do aparelho
   const desk = site.classList.contains('desk');
   if (desk) fx.style.position = 'fixed';
@@ -330,8 +349,10 @@ function glitchSite(site){
     fx.querySelector('.xscan').style.opacity = p < .85 ? .8 : 0;
     fx.querySelector('.xinv').style.opacity = flashes.some(f => p >= f && p < f + .04) ? 1 : 0;
     const big = p > .42 && p < .8 && Math.random() < .7;
-    fx.querySelector('.xlogo').style.opacity = big ? 1 : 0;
-    fx.querySelector('.xlogo').style.transform = `translate(calc(-50% + ${rr(-30,30)}px),-60%) scale(${rr(.95,1.15)})`;
+    const lg = fx.querySelector('.xlogo');
+    if (lg){ lg.style.opacity = big ? 1 : 0; lg.style.transform = `translate(calc(-50% + ${rr(-30,30)}px),-60%) scale(${rr(.95,1.15)})`; }
+    // 79: recortes de papel "7" e "9" colados e arrancados pela tela
+    q('.scrap').forEach(sc => { const on = p > .2 && Math.random() < .35; Object.assign(sc.style, {opacity: on?1:0, left: rr(0,W*.8)+'px', top: rr(0,H*.8)+'px', transform:`rotate(${rr(-14,14)}deg)`}); });
     fx.querySelector('.xword').style.opacity = big ? 1 : 0;
     fx.querySelector('.xword').style.transform = `translateX(${rr(-40,40)}px)`;
     const k = Math.max(0, (p - .7) / .3), d = 1 - k;   // tremida que morre no fim
@@ -341,7 +362,22 @@ function glitchSite(site){
 // banner "vivo": micro tremidas de tempos em tempos
 if (!calm) (function idle(){ document.querySelectorAll('.banner.x').forEach(el => { if (el.offsetParent) glitchBanner(el, 160, .25); }); setTimeout(idle, rr(1800, 3200)); })();
 document.addEventListener('mouseover', e => { const b = e.target.closest('.banner.x'); if (b && !b.contains(e.relatedTarget)) glitchBanner(b, 380, .7); });
-document.addEventListener('click', e => { const b = e.target.closest('.banner.x'); if (!b) return; glitchBanner(b, 600, 1); if (!calm) glitchSite(b.closest('.site')); });
+function lockerSite(site){
+  // UNG: adesivos pulam pela tela, as portas do armário fecham, o nome aparece e as portas abrem
+  const fx = document.createElement('div'); fx.className = 'ufx';
+  const desk = site.classList.contains('desk');
+  if (desk) fx.style.position = 'fixed';
+  const st = ['★','♥','♪','⚽','✦','♥','★','⚽','♪','✦'];
+  fx.innerHTML = '<i class="door" style="left:0"></i><i class="door"></i><i class="door"></i>'
+    + st.map((c,i) => `<span class="stk" style="left:${rr(4,86)}%;top:${rr(6,80)}%;--r:${rr(-20,20)}deg;animation-delay:${i*.05}s;color:${['#f2c230','#e9649a','#1d2556','#7a5bd0'][i%4]}">${c}</span>`).join('')
+    + '<div class="uword">COLEÇÃO UNG</div>';
+  (desk ? document.body : site).appendChild(fx);
+  setTimeout(() => fx.remove(), 1400);
+}
+document.addEventListener('click', e => {
+  const u = e.target.closest('.banner.ung'); if (u){ if (!calm) lockerSite(u.closest('.site')); return; }
+  const b = e.target.closest('.banner.x'); if (!b) return; glitchBanner(b, 600, 1); if (!calm) glitchSite(b.closest('.site'), b.dataset.fx || 'x');
+});
 
 /* ---------- Computador ---------- */
 function navItems(){
@@ -365,7 +401,7 @@ function renderDesk(){
     <header class="d-head"><div class="d-left">${logoHTML()}${segHTML()}</div><nav class="d-nav">${nav}</nav>
       <div class="d-right"><div class="icons">${I.search}${I.heart}${I.bag}</div></div></header>
     ${hero.src
-      ? `<a class="banner art d-hero" href="#"><img src="${hero.src}" alt="${hero.t}"><span class="cta">Ver coleção</span></a>`
+      ? `<a class="banner art d-hero ${hero.fx&&hero.fx!=='ung'?'x':''}" data-fx="${hero.fx||''}" href="#"><img src="${hero.src}" alt="${hero.t}">${hero.fx&&hero.fx!=='ung'?xLayers(hero.src):''}<span class="cta">Ver coleção</span></a>`
       : `<a class="banner d-hero" href="#"><img src="${IMG(hero.img,1800,700)}" alt=""><b class="disp">${hero.t}</b><span class="cta">Ver coleção</span></a>`}
     <div class="d-grid" style="grid-template-columns:repeat(${rest.length},1fr)">${rest.map(b => banner(b, 700, 875)).join('')}</div>
     <section class="d-sec"><h2 class="disp">${line==='performance'?'Compre por categoria':'Navegue'}</h2><div class="d-cats">${cats}</div></section>
